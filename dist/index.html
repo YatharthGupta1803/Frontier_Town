@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <!-- SEO Meta Tags -->
+  <title>Wild West Draw | Free 3D Online Cowboy Duel Game</title>
+  <meta name="description" content="Draw! Play the ultimate 3D cowboy duel game. Face off against bots or challenge a friend in real-time online multiplayer. Experience high-noon shootouts in glorious voxel graphics directly in your browser.">
+  <meta name="keywords" content="cowboy duel game, wild west draw, threejs game, webgl shootout, online multiplayer reaction game, play free cowboy games, voxel western shooter">
+  <meta name="robots" content="index, follow">
+  
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Wild West Draw | 3D Voxel Cowboy Duel Game">
+  <meta property="og:description" content="Step into the boots of a gunslinger. Synchronized online countdowns, reaction timers, and intense 3D duels. Play now!">
+  <meta property="og:image" content="https://frontier-town.vercel.app/og-image.jpg"> <!-- Placeholder metadata -->
+  <meta property="og:url" content="https://frontier-town.vercel.app">
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Wild West Draw | 3D Cowboy Duel Game">
+  <meta name="twitter:description" content="Test your reaction speed in this online WebGL multiplayer showdown. Host or join rooms instantly.">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🤠</text></svg>">
+
+  <!-- Stylesheet -->
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rye&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+  <!-- JSON-LD Structured Data for Game SEO -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "VideoGame",
+    "name": "Wild West Draw",
+    "description": "An intense, multiplayer 3D cowboy duel game built in Three.js. Test your reaction time in a classic Wild West shootout.",
+    "genre": ["Reaction Game", "Multiplayer", "Arcade"],
+    "playMode": ["SinglePlayer", "Multiplayer"],
+    "applicationCategory": "Game",
+    "operatingSystem": "Web Browser",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "author": {
+      "@type": "Organization",
+      "name": "Antigravity Games"
+    }
+  }
+  </script>
+  <script type="module" crossorigin src="/assets/index-XuyGSmGe.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-DjPTDCcU.css">
+</head>
+<body>
+
+  <!-- Hidden Semantic Markup for Search Engine Crawling -->
+  <header style="display:none;">
+    <h1>Wild West Draw: The Voxel Cowboy Shootout</h1>
+    <p>Welcome to Wild West Draw, the premium 3D reaction game built with WebGL and Three.js. Walk 5 steps, spin at zero, and draw your weapon. Shoot fast to survive!</p>
+  </header>
+
+  <!-- Main Game Canvas Container -->
+  <div id="canvas-container"></div>
+
+  <!-- HTML Overlays for UI -->
+  <div id="ui-layer" class="overlay-visible">
+    
+    <!-- Main Menu -->
+    <div id="menu-screen" class="ui-panel">
+      <h2 class="title">WILD WEST DRAW</h2>
+      <p class="subtitle">Only the swift survive the high-noon sun.</p>
+
+      <div class="input-group">
+        <label for="nickname-input">ENTER YOUR COWSLINGER NAME</label>
+        <input type="text" id="nickname-input" placeholder="Billy the Kid" maxlength="15">
+      </div>
+
+      <div class="menu-actions">
+        <button id="btn-vs-ai" class="btn btn-primary">VS COMPUTER BOT</button>
+        <button id="btn-host-match" class="btn btn-secondary">HOST ONLINE MATCH</button>
+        <button id="btn-join-match" class="btn btn-secondary">JOIN WITH ROOM TOKEN</button>
+        <button id="btn-show-instructions" class="btn btn-info">HOW TO DUEL</button>
+      </div>
+    </div>
+
+    <!-- AI Difficulty Selection -->
+    <div id="difficulty-screen" class="ui-panel hidden">
+      <h3 class="panel-header">SELECT BOT DIFFICULTY</h3>
+      <div class="menu-actions">
+        <button class="btn btn-difficulty" data-diff="easy">GREENHORN (Easy - 400ms)</button>
+        <button class="btn btn-difficulty" data-diff="medium">GUNSLINGER (Medium - 280ms)</button>
+        <button class="btn btn-difficulty" data-diff="hard">SHERIFF (Hard - 200ms)</button>
+        <button class="btn btn-difficulty" data-diff="desperado">DESPERADO (Insane - 130ms)</button>
+        <button id="btn-back-from-diff" class="btn btn-back">BACK TO MENU</button>
+      </div>
+    </div>
+
+    <!-- Token Entry Input (Join) -->
+    <div id="token-input-screen" class="ui-panel hidden">
+      <h3 class="panel-header">ENTER DUEL ROOM TOKEN</h3>
+      <div class="input-group">
+        <input type="text" id="room-token-input" placeholder="e.g. DES-492" maxlength="7">
+      </div>
+      <div id="join-error-message" class="error-msg"></div>
+      <div class="menu-actions">
+        <button id="btn-submit-join" class="btn btn-primary">JOIN MATCH</button>
+        <button id="btn-back-from-token" class="btn btn-back">BACK TO MENU</button>
+      </div>
+    </div>
+
+    <!-- Lobby/Waiting Room -->
+    <div id="lobby-screen" class="ui-panel hidden">
+      <h3 class="panel-header">DUELING LOBBY</h3>
+      <div class="token-display">
+        <span>ROOM TOKEN:</span>
+        <strong id="display-room-token">---</strong>
+        <button id="btn-copy-token" class="btn-copy" title="Copy Room Token">📋</button>
+      </div>
+      
+      <div class="player-list">
+        <div class="player-slot" id="slot-player-1">
+          <span class="status-dot disconnected"></span>
+          <span class="player-name">Host: Waiting...</span>
+        </div>
+        <div class="player-slot" id="slot-player-2">
+          <span class="status-dot disconnected"></span>
+          <span class="player-name">Guest: Waiting...</span>
+        </div>
+      </div>
+
+      <div class="lobby-actions">
+        <button id="btn-lobby-ready" class="btn btn-primary" disabled>READY TO DUEL</button>
+        <button id="btn-lobby-quit" class="btn btn-back">LEAVE LOBBY</button>
+      </div>
+    </div>
+
+    <!-- Instructions Overlay -->
+    <div id="instructions-screen" class="ui-panel hidden">
+      <h3 class="panel-header">THE LAW OF THE DUEL</h3>
+      <div class="parchment-text">
+        <ol>
+          <li>You and your opponent start back-to-back.</li>
+          <li>A countdown will tick from <strong>5 to 1</strong>.</li>
+          <li>With each count, you will automatically pace away.</li>
+          <li>As soon as the countdown completes and you hear the gong toll, the screen will flash <strong>"SHOOT!"</strong>.</li>
+          <li>Press the <strong>SPACEBAR</strong> immediately.</li>
+          <li><strong>PRACTICE TRIGGER CONTROL:</strong> Pressing spacebar before the gong tolls does nothing. Wait for the sound!</li>
+          <li>Dueling is <strong>Best of 3 Rounds</strong>.</li>
+        </ol>
+      </div>
+      <button id="btn-close-instructions" class="btn btn-back">UNDERSTOOD</button>
+    </div>
+
+    <!-- Game Over / Round Result Screen -->
+    <div id="result-screen" class="ui-panel hidden">
+      <h2 id="result-title" class="title-large victory">VICTORY</h2>
+      <p id="result-reason" class="result-details">You shot in 189ms! Opponent took 320ms.</p>
+      
+      <!-- Round Stats -->
+      <div class="round-scores-summary">
+        <div class="stat-row">
+          <span id="stat-name-1">Player 1</span>
+          <span id="stat-score-1">0</span>
+        </div>
+        <div class="stat-row">
+          <span id="stat-name-2">Player 2</span>
+          <span id="stat-score-2">0</span>
+        </div>
+      </div>
+
+      <div class="menu-actions">
+        <button id="btn-rematch" class="btn btn-primary">NEXT ROUND</button>
+        <button id="btn-result-quit" class="btn btn-back">EXIT TO MAIN MENU</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- HUD (Visible during active gameplay, sibling of ui-layer to prevent hidden inheritance) -->
+  <div id="hud-layer" class="hidden">
+    <div class="round-indicator" id="round-number">ROUND 1</div>
+    <div class="score-board">
+      <div class="score-card player-local">
+        <div class="name" id="hud-name-local">YOU</div>
+        <div class="score" id="hud-score-local">0</div>
+      </div>
+      <div class="score-divider">VS</div>
+      <div class="score-card player-opponent">
+        <div class="name" id="hud-name-opponent">BOT</div>
+        <div class="score" id="hud-score-opponent">0</div>
+      </div>
+    </div>
+
+    <!-- Giant Centered Countdown / Message -->
+    <div id="countdown-text" class="countdown-bounce">5</div>
+
+    <!-- Mobile Tap Zone -->
+    <div id="mobile-tap-zone" class="hidden">
+      <div class="tap-circle">TAP TO DUEL</div>
+    </div>
+  </div>
+
+  <footer style="display:none;">
+    <p>&copy; 2026 Antigravity Games. All rights reserved. Created with Three.js. Play free online cowboy duel games.</p>
+  </footer>
+
+  <!-- Invisible YouTube Player container for Background Music -->
+  <div id="yt-player" style="position: absolute; top: -999px; left: -999px; width: 1px; height: 1px; opacity: 0; pointer-events: none;"></div>
+  <div id="gong-player" style="position: absolute; top: -999px; left: -999px; width: 1px; height: 1px; opacity: 0; pointer-events: none;"></div>
+  <div id="gunshot-player" style="position: absolute; top: -999px; left: -999px; width: 1px; height: 1px; opacity: 0; pointer-events: none;"></div>
+
+  <!-- Entry Script -->
+</body>
+</html>

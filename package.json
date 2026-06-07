@@ -1,0 +1,24 @@
+{
+  "name": "wild-west-draw",
+  "version": "1.0.0",
+  "description": "3D Voxel Cowboy Duel Game with Three.js and Multiplayer Matchmaking",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "dev:client": "vite",
+    "dev:server": "node server.js",
+    "dev": "concurrently \"npm run dev:server\" \"npm run dev:client\"",
+    "build": "vite build",
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "socket.io": "^4.7.2",
+    "socket.io-client": "^4.7.2",
+    "three": "^0.160.0"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "vite": "^5.0.1"
+  }
+}
