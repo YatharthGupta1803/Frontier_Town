@@ -9,8 +9,14 @@ export class NetworkManager {
   }
 
   connect() {
-    // Connect to local origin (Vite proxy will forward /socket.io requests to port 3000 in dev)
-    this.socket = io(window.location.origin, {
+    let connectUrl = window.location.origin;
+    
+    // In local development (Vite running on port 5173), connect directly to the express backend on port 3030
+    if (window.location.port === '5173') {
+      connectUrl = `${window.location.protocol}//${window.location.hostname}:3030`;
+    }
+
+    this.socket = io(connectUrl, {
       autoConnect: true,
       reconnection: true
     });
@@ -113,13 +119,25 @@ export class NetworkManager {
   // Outbound events
   createRoom(nickname) {
     if (this.socket) {
-      this.socket.emit('create-room', nickname);
+      if (this.socket.connected) {
+        this.socket.emit('create-room', nickname);
+      } else {
+        this.socket.once('connect', () => {
+          this.socket.emit('create-room', nickname);
+        });
+      }
     }
   }
 
   joinRoom(token, nickname) {
     if (this.socket) {
-      this.socket.emit('join-room', { token, nickname });
+      if (this.socket.connected) {
+        this.socket.emit('join-room', { token, nickname });
+      } else {
+        this.socket.once('connect', () => {
+          this.socket.emit('join-room', { token, nickname });
+        });
+      }
     }
   }
 

@@ -2,12 +2,14 @@ import * as THREE from 'three';
 import { Cowboy } from './engine/Cowboy.js';
 import { Environment } from './engine/Environment.js';
 import { NetworkManager } from './network/socket.js';
+import { IntroCutscene } from '../cutscene/IntroCutscene.js';
 
 // --- YouTube Background Music Player ---
 let ytPlayer = null;
 let gongPlayer = null;
 let gunshotPlayer = null;
 let userInteracted = false;
+let isMusicOn = true;
 
 const tag = document.createElement('script');
 tag.src = "https://www.youtube.com/iframe_api";
@@ -34,7 +36,7 @@ window.onYouTubeIframeAPIReady = function() {
     events: {
       onReady: (event) => {
         event.target.setVolume(30); // 30% volume
-        if (userInteracted) {
+        if (userInteracted && isMusicOn) {
           event.target.playVideo();
         }
       },
@@ -111,7 +113,11 @@ function startBgMusic() {
   let gunshotReady = (gunshotPlayer && typeof gunshotPlayer.playVideo === 'function');
 
   if (ytReady) {
-    ytPlayer.playVideo();
+    if (isMusicOn) {
+      ytPlayer.playVideo();
+    } else {
+      ytPlayer.pauseVideo();
+    }
   }
   if (gongReady) {
     gongPlayer.playVideo();
@@ -128,6 +134,14 @@ function startBgMusic() {
     window.removeEventListener('keydown', startBgMusic);
   }
 }
+
+function updateMusicUI() {
+  const btn = document.getElementById('btn-toggle-music');
+  if (btn) {
+    btn.innerHTML = isMusicOn ? '🔊 MUSIC: ON' : '🔇 MUSIC: OFF';
+  }
+}
+
 window.addEventListener('pointerdown', startBgMusic);
 window.addEventListener('keydown', startBgMusic);
 
@@ -150,8 +164,12 @@ if ('speechSynthesis' in window) {
 }
 
 function initAudio() {
-  if (audioCtx) return;
-  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if (audioCtx && audioCtx.state === 'suspended') {
+    audioCtx.resume();
+  }
 }
 
 function playSpeech(text) {
@@ -281,39 +299,11 @@ function playWhipCrackSound() {
   osc.stop(audioCtx.currentTime + 0.16);
 }
 
+const churchBellAudio = new Audio('/dist/universfield-single-church-bell-156463.mp3');
+
 function playChurchBell() {
-  if (!audioCtx) return;
-  const now = audioCtx.currentTime;
-  const fundamental = 90; // Resonant low G2
-
-  const partials = [
-    { ratio: 0.5, gain: 0.5, decay: 4.5 },  // hum
-    { ratio: 1.0, gain: 0.8, decay: 3.5 },  // fundamental
-    { ratio: 1.2, gain: 0.6, decay: 2.5 },  // minor third (gives bell color)
-    { ratio: 1.5, gain: 0.5, decay: 2.0 },  // fifth
-    { ratio: 2.0, gain: 0.6, decay: 1.8 },  // octave
-    { ratio: 2.5, gain: 0.3, decay: 1.2 },
-    { ratio: 3.0, gain: 0.2, decay: 0.9 },
-    { ratio: 4.2, gain: 0.1, decay: 0.6 }
-  ];
-
-  partials.forEach(p => {
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(fundamental * p.ratio, now);
-    
-    gain.gain.setValueAtTime(0, now);
-    gain.gain.linearRampToValueAtTime(p.gain * 0.25, now + 0.005);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + p.decay);
-    
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    
-    osc.start(now);
-    osc.stop(now + p.decay + 0.1);
-  });
+  churchBellAudio.currentTime = 0;
+  churchBellAudio.play().catch(err => console.error("Error playing church bell:", err));
 }
 
 function playGongSound() {
@@ -369,6 +359,7 @@ let clock;
 
 let gameMode = 'singleplayer'; // 'singleplayer' | 'multiplayer'
 let gameState = 'MENU'; // 'MENU' | 'LOBBY' | 'COUNTDOWN' | 'DRAW' | 'RESOLUTION'
+let activeCutscene = null;
 
 // Single Player State variables
 let botDifficulty = 'medium';
@@ -390,6 +381,7 @@ let currentCamLookAt = new THREE.Vector3(0, 2, 0);
 
 // --- Dom Hook Elements ---
 const screens = {
+  landing: document.getElementById('landing-screen'),
   menu: document.getElementById('menu-screen'),
   difficulty: document.getElementById('difficulty-screen'),
   tokenInput: document.getElementById('token-input-screen'),
@@ -509,6 +501,10 @@ function updateCamera(deltaTime) {
       Math.cos(time) * 18
     );
     targetCamLookAt.set(0, 1.8, 0);
+  } else if (gameState === 'CUTSCENE') {
+    if (activeCutscene) {
+      activeCutscene.update(deltaTime, targetCamPos, targetCamLookAt);
+    }
   } else if (gameState === 'COUNTDOWN') {
     // Profile tracking camera that dynamically backs out as cowboys walk apart
     const dist = Math.abs(cowboyPlayer.mesh.position.x - cowboyOpponent.mesh.position.x);
@@ -555,14 +551,22 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
-// Touch action disabled: Spacebar only.
+// Bind pointerdown and touchstart for mobile/touch shooting
+const mobileTapZone = document.getElementById('mobile-tap-zone');
+if (mobileTapZone) {
+  const handleTouchShoot = (e) => {
+    e.preventDefault();
+    triggerPlayerAction();
+  };
+  mobileTapZone.addEventListener('pointerdown', handleTouchShoot);
+  mobileTapZone.addEventListener('touchstart', handleTouchShoot, { passive: false });
+}
 
 function triggerPlayerAction() {
   initAudio(); // Unlock audio context on action
 
-  // Only allow action when the gong has actually started playing (gameState === 'DRAW')
-  // This ensures players cannot shoot early before the gong tolls.
-  if (gameState === 'DRAW') {
+  // Only allow action during active play states
+  if (gameState === 'COUNTDOWN' || gameState === 'WAITING_FOR_GONG' || gameState === 'DRAW') {
     if (gameMode === 'singleplayer') {
       resolvePlayerShootLocal();
     } else {
@@ -590,6 +594,33 @@ function startSinglePlayerMatch() {
   document.getElementById('hud-name-opponent').innerText = `${botDifficulty.toUpperCase()} BOT`;
 
   initLocalRound();
+}
+
+function startMatchIntro(onComplete) {
+  gameState = 'CUTSCENE';
+  showScreen(null);
+  
+  // Reset cowboys
+  cowboyPlayer.reset();
+  cowboyOpponent.reset();
+  cowboyPlayer.mesh.position.set(-0.8, 0, 0);
+  cowboyPlayer.mesh.rotation.y = -Math.PI / 2;
+  cowboyOpponent.mesh.position.set(0.8, 0, 0);
+  cowboyOpponent.mesh.rotation.y = Math.PI / 2;
+  
+  activeCutscene = new IntroCutscene({
+    cowboyPlayer,
+    cowboyOpponent,
+    playChurchBell,
+    playWhipCrackSound,
+    onComplete: () => {
+      activeCutscene = null;
+      gameState = 'MENU';
+      onComplete();
+    }
+  });
+  
+  activeCutscene.start();
 }
 
 function initLocalRound() {
@@ -628,6 +659,12 @@ function initLocalRound() {
   const countTextEl = document.getElementById('countdown-text');
   countTextEl.classList.remove('draw-pulse');
   countTextEl.classList.add('countdown-bounce');
+  
+  // Show mobile tap zone on mobile/touch screens during play
+  const mobileZone = document.getElementById('mobile-tap-zone');
+  if (mobileZone) {
+    mobileZone.classList.remove('hidden');
+  }
 
   spCountdownTimer = setInterval(() => {
     count--;
@@ -771,6 +808,12 @@ function resolveLocalRoundFinish(winner, reason) {
   gameState = 'RESOLUTION';
   stopGongSound();
   
+  // Hide mobile tap zone
+  const mobileZone = document.getElementById('mobile-tap-zone');
+  if (mobileZone) {
+    mobileZone.classList.add('hidden');
+  }
+  
   // Clear the center "SHOOT!" text immediately so players don't think it is a tie
   const countTextEl = document.getElementById('countdown-text');
   if (countTextEl && countTextEl.innerText === 'SHOOT!') {
@@ -826,6 +869,7 @@ function resolveLocalRoundFinish(winner, reason) {
 // --- Online Multiplayer Core Logic ---
 
 function setupMultiplayerCallbacks() {
+  gameMode = 'multiplayer';
   const callbacks = {
     onRoomCreated: (token, players) => {
       document.getElementById('display-room-token').innerText = token;
@@ -892,6 +936,11 @@ function setupMultiplayerCallbacks() {
       cowboyPlayer.setState('walking');
       cowboyOpponent.setState('walking');
 
+      const mobileZone = document.getElementById('mobile-tap-zone');
+      if (mobileZone) {
+        mobileZone.classList.remove('hidden');
+      }
+
       const countTextEl = document.getElementById('countdown-text');
       countTextEl.classList.remove('draw-pulse');
       countTextEl.classList.add('countdown-bounce');
@@ -933,6 +982,12 @@ function setupMultiplayerCallbacks() {
       gameState = 'RESOLUTION';
       stopGongSound();
       const localId = network.getPlayerId();
+      
+      // Hide mobile tap zone
+      const mobileZone = document.getElementById('mobile-tap-zone');
+      if (mobileZone) {
+        mobileZone.classList.add('hidden');
+      }
       
       // Clear "SHOOT!" immediately if someone shot, or display timeout/foul status in the center
       const countTextEl = document.getElementById('countdown-text');
@@ -1085,6 +1140,15 @@ function updateLobbySlots(players) {
 
 function setupUIHandlers() {
   
+  // Enter Town -> starts cutscene and unlocks Audio
+  document.getElementById('btn-enter-town').addEventListener('click', () => {
+    initAudio();
+    document.getElementById('landing-screen').classList.add('hidden');
+    startMatchIntro(() => {
+      showScreen(screens.menu);
+    });
+  });
+  
   // VS AI -> Shows Difficulty selection
   document.getElementById('btn-vs-ai').addEventListener('click', () => {
     initAudio();
@@ -1187,6 +1251,33 @@ function setupUIHandlers() {
   document.getElementById('btn-close-instructions').addEventListener('click', () => {
     showScreen(screens.menu);
   });
+
+  // Music toggle button
+  document.getElementById('btn-toggle-music').addEventListener('click', (e) => {
+    e.stopPropagation();
+    initAudio();
+    isMusicOn = !isMusicOn;
+    updateMusicUI();
+    
+    if (ytPlayer && typeof ytPlayer.playVideo === 'function') {
+      if (isMusicOn) {
+        ytPlayer.playVideo();
+      } else {
+        ytPlayer.pauseVideo();
+      }
+    }
+  });
+
+  // Skip cutscene button
+  const skipBtn = document.getElementById('btn-skip-cutscene');
+  if (skipBtn) {
+    skipBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (activeCutscene) {
+        activeCutscene.end();
+      }
+    });
+  }
 
   // Rematch / Next Round button (Result screen)
   document.getElementById('btn-rematch').addEventListener('click', () => {

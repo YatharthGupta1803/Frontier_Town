@@ -16,7 +16,7 @@ const io = new Server(server, {
   }
 });
 
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 3030;
 
 // Serve static assets in production
 app.use(express.static(path.join(__dirname, 'dist')));

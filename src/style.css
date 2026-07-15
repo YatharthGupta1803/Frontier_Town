@@ -563,18 +563,762 @@ body, html {
   transition: opacity 0.3s ease;
 }
 
-/* Responsive adjustments */
-@media(max-width: 480px) {
-  .title {
-    font-size: 2.2rem;
+/* Cinematic Cutscene Styles */
+#cinematic-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 100;
+  pointer-events: none;
+}
+
+.cinematic-bar {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 12vh;
+  background-color: #0b0604;
+  z-index: 101;
+  border-bottom: 2px solid var(--color-dark-wood);
+}
+
+#cinematic-top {
+  top: 0;
+  border-bottom: 4px double var(--color-dark-wood);
+}
+
+#cinematic-bottom {
+  bottom: 0;
+  border-top: 4px double var(--color-dark-wood);
+}
+
+.cinematic-titles {
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  z-index: 102;
+  pointer-events: none;
+  width: 100%;
+  padding: 0 20px;
+}
+
+#cinematic-title {
+  font-family: var(--font-header);
+  font-size: 4.5rem;
+  letter-spacing: 5px;
+  color: var(--color-sunset-orange);
+  text-shadow: 3px 3px 0px var(--color-dark-wood), 5px 5px 20px rgba(0, 0, 0, 0.6);
+  margin-bottom: 10px;
+  opacity: 1;
+  transition: opacity 0.5s ease;
+}
+
+#cinematic-subtitle {
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 2rem;
+  letter-spacing: 4px;
+  text-shadow: 2px 2px 0px var(--color-dark-wood), 4px 4px 10px rgba(0,0,0,0.6);
+  opacity: 1;
+  color: var(--color-gold);
+  text-transform: uppercase;
+  transition: opacity 0.5s ease;
+}
+
+#btn-skip-cutscene {
+  position: absolute;
+  top: calc(12vh + 25px);
+  right: 25px;
+  z-index: 103;
+  width: auto;
+  padding: 8px 18px;
+  pointer-events: auto;
+  background-color: rgba(44, 26, 17, 0.85);
+  border: 3px solid var(--color-dark-wood);
+  color: var(--color-parchment);
+  font-size: 0.9rem;
+  box-shadow: 0 4px 0px var(--color-dark-wood);
+}
+
+#btn-skip-cutscene:hover {
+  background-color: var(--color-sunset-orange);
+  color: white;
+}
+
+/* ======================================
+   RESPONSIVE DESIGN — ALL DEVICES
+   ====================================== */
+
+/* Touch-specific: prevent double-tap zoom on buttons */
+@media (pointer: coarse) {
+  .btn, .tap-circle, #btn-skip-cutscene, .btn-copy {
+    touch-action: manipulation;
   }
+
+  /* Slightly larger buttons for fat-finger friendliness */
+  .btn {
+    padding: 16px 25px;
+    font-size: 1rem;
+    min-height: 52px;
+  }
+
+  /* Make tap-circle more prominent on touch devices */
+  .tap-circle {
+    width: 140px;
+    height: 140px;
+    font-size: 1rem;
+  }
+}
+
+/* ---- Tablets & Small Laptops (max-width: 1024px) ---- */
+@media (max-width: 1024px) {
+  .ui-panel {
+    max-width: 460px;
+    padding: 35px 25px;
+  }
+
+  .title {
+    font-size: 2.7rem;
+  }
+
+  .title-large {
+    font-size: 3rem;
+  }
+
+  #cinematic-title {
+    font-size: 3.8rem;
+  }
+
+  #cinematic-subtitle {
+    font-size: 1.6rem;
+  }
+
+  .score-board {
+    padding: 6px 20px;
+  }
+}
+
+/* ---- Phones & Small Tablets (max-width: 768px) ---- */
+@media (max-width: 768px) {
+  .ui-panel {
+    max-width: 420px;
+    padding: 28px 18px;
+    border-width: 6px;
+  }
+
+  .title {
+    font-size: 2.4rem;
+    letter-spacing: 1px;
+  }
+
   .title-large {
     font-size: 2.8rem;
   }
-  .ui-panel {
-    padding: 25px 15px;
+
+  .subtitle {
+    font-size: 1rem;
+    margin-bottom: 22px;
   }
+
+  .panel-header {
+    font-size: 1.5rem;
+    margin-bottom: 18px;
+  }
+
+  .btn {
+    padding: 14px 20px;
+    font-size: 0.95rem;
+    letter-spacing: 1px;
+  }
+
+  .input-group input {
+    padding: 12px;
+    font-size: 1rem;
+  }
+
+  #hud-layer {
+    padding: 15px;
+  }
+
+  .score-board {
+    padding: 6px 18px;
+    margin-top: 35px;
+  }
+
+  .score-card .score {
+    font-size: 1.5rem;
+  }
+
+  .score-card .name {
+    font-size: 0.7rem;
+  }
+
+  .score-divider {
+    margin: 0 14px;
+    font-size: 1rem;
+  }
+
   #countdown-text {
-    font-size: 4rem;
+    font-size: 5rem;
+  }
+
+  .draw-pulse {
+    font-size: 6.5rem !important;
+  }
+
+  #cinematic-title {
+    font-size: 3rem;
+    letter-spacing: 3px;
+  }
+
+  #cinematic-subtitle {
+    font-size: 1.3rem;
+    letter-spacing: 2px;
+  }
+
+  .cinematic-bar {
+    height: 8vh;
+  }
+
+  #btn-skip-cutscene {
+    top: calc(8vh + 15px);
+    right: 15px;
+    padding: 6px 14px;
+    font-size: 0.8rem;
+  }
+
+  .parchment-text {
+    max-height: 220px;
+    padding: 12px;
+  }
+
+  .parchment-text li {
+    font-size: 0.88rem;
+    margin-bottom: 10px;
+  }
+
+  .tap-circle {
+    width: 130px;
+    height: 130px;
+    font-size: 0.95rem;
+  }
+
+  #mobile-tap-zone {
+    padding-bottom: 50px;
+  }
+
+  .result-details {
+    font-size: 1.05rem;
+  }
+
+  .stat-row {
+    font-size: 1rem;
+    padding: 7px 8px;
+  }
+
+  .token-display {
+    padding: 12px;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .token-display strong {
+    font-size: 1.2rem;
   }
 }
+
+/* ---- Standard Phones (max-width: 480px) ---- */
+@media (max-width: 480px) {
+  .ui-panel {
+    width: 94%;
+    max-width: 380px;
+    padding: 22px 14px;
+    border-width: 5px;
+    border-radius: 10px;
+  }
+
+  .ui-panel::before {
+    top: 3px;
+    left: 3px;
+    right: 3px;
+    bottom: 3px;
+  }
+
+  .title {
+    font-size: 2rem;
+    text-shadow: 1px 1px 0px var(--color-dark-wood), 3px 3px 6px rgba(0, 0, 0, 0.3);
+  }
+
+  .title-large {
+    font-size: 2.2rem;
+    margin-bottom: 10px;
+  }
+
+  .subtitle {
+    font-size: 0.9rem;
+    margin-bottom: 18px;
+  }
+
+  .panel-header {
+    font-size: 1.3rem;
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+  }
+
+  .btn {
+    padding: 13px 18px;
+    margin-bottom: 10px;
+    font-size: 0.9rem;
+    letter-spacing: 1px;
+    border-width: 2px;
+    box-shadow: 0 3px 0px var(--color-dark-wood);
+    border-radius: 5px;
+  }
+
+  .btn:active {
+    top: 2px;
+    box-shadow: 0 1px 0px var(--color-dark-wood);
+  }
+
+  .input-group {
+    margin-bottom: 18px;
+  }
+
+  .input-group label {
+    font-size: 0.78rem;
+  }
+
+  .input-group input {
+    padding: 11px;
+    font-size: 0.95rem;
+    border-width: 2px;
+  }
+
+  .menu-actions {
+    gap: 2px;
+  }
+
+  #hud-layer {
+    padding: 10px;
+  }
+
+  .round-indicator {
+    font-size: 0.9rem;
+    padding: 4px 14px;
+    border-radius: 16px;
+  }
+
+  .score-board {
+    padding: 5px 14px;
+    margin-top: 30px;
+    border-radius: 8px;
+  }
+
+  .score-card .score {
+    font-size: 1.3rem;
+  }
+
+  .score-card .name {
+    font-size: 0.65rem;
+  }
+
+  .score-divider {
+    margin: 0 10px;
+    font-size: 0.9rem;
+  }
+
+  #countdown-text {
+    font-size: 4rem;
+    text-shadow: 3px 3px 0px #000, 0 0 15px rgba(255, 94, 54, 0.5);
+  }
+
+  .draw-pulse {
+    font-size: 5.5rem !important;
+  }
+
+  #cinematic-title {
+    font-size: 2.4rem;
+    letter-spacing: 2px;
+  }
+
+  #cinematic-subtitle {
+    font-size: 1.1rem;
+    letter-spacing: 2px;
+  }
+
+  .cinematic-bar {
+    height: 6vh;
+  }
+
+  #btn-skip-cutscene {
+    top: calc(6vh + 10px);
+    right: 10px;
+    padding: 5px 12px;
+    font-size: 0.75rem;
+    border-width: 2px;
+  }
+
+  .parchment-text {
+    max-height: 180px;
+    padding: 10px;
+    border-left-width: 3px;
+  }
+
+  .parchment-text li {
+    font-size: 0.82rem;
+    margin-bottom: 8px;
+    line-height: 1.4;
+  }
+
+  .parchment-text ol {
+    padding-left: 16px;
+  }
+
+  .tap-circle {
+    width: 120px;
+    height: 120px;
+    font-size: 0.88rem;
+    border-width: 4px;
+  }
+
+  #mobile-tap-zone {
+    padding-bottom: 40px;
+  }
+
+  .result-details {
+    font-size: 0.95rem;
+    margin-bottom: 18px;
+  }
+
+  .round-scores-summary {
+    padding: 10px;
+    margin-bottom: 18px;
+  }
+
+  .stat-row {
+    font-size: 0.95rem;
+    padding: 6px 8px;
+  }
+
+  .player-slot {
+    padding: 10px 14px;
+  }
+
+  .player-name {
+    font-size: 0.88rem;
+  }
+
+  .status-dot {
+    width: 10px;
+    height: 10px;
+    margin-right: 10px;
+  }
+
+  .token-display {
+    padding: 10px;
+    margin-bottom: 18px;
+  }
+
+  .token-display span {
+    font-size: 0.78rem;
+  }
+
+  .token-display strong {
+    font-size: 1.1rem;
+  }
+
+  .error-msg {
+    font-size: 0.82rem;
+  }
+
+  .lobby-actions {
+    margin-top: 5px;
+  }
+}
+
+/* ---- Small Phones (max-width: 360px) ---- */
+@media (max-width: 360px) {
+  .ui-panel {
+    width: 96%;
+    padding: 18px 12px;
+    border-width: 4px;
+  }
+
+  .title {
+    font-size: 1.65rem;
+  }
+
+  .title-large {
+    font-size: 1.8rem;
+  }
+
+  .subtitle {
+    font-size: 0.82rem;
+    margin-bottom: 14px;
+  }
+
+  .panel-header {
+    font-size: 1.15rem;
+    margin-bottom: 12px;
+  }
+
+  .btn {
+    padding: 11px 14px;
+    margin-bottom: 8px;
+    font-size: 0.82rem;
+    letter-spacing: 0.5px;
+  }
+
+  .input-group input {
+    padding: 10px;
+    font-size: 0.88rem;
+  }
+
+  .score-board {
+    padding: 4px 10px;
+    margin-top: 26px;
+  }
+
+  .score-card .score {
+    font-size: 1.1rem;
+  }
+
+  .score-divider {
+    margin: 0 8px;
+    font-size: 0.8rem;
+  }
+
+  #countdown-text {
+    font-size: 3.2rem;
+  }
+
+  .draw-pulse {
+    font-size: 4.5rem !important;
+  }
+
+  #cinematic-title {
+    font-size: 1.8rem;
+  }
+
+  #cinematic-subtitle {
+    font-size: 0.9rem;
+  }
+
+  .tap-circle {
+    width: 100px;
+    height: 100px;
+    font-size: 0.78rem;
+    border-width: 3px;
+  }
+
+  .parchment-text {
+    max-height: 150px;
+  }
+
+  .parchment-text li {
+    font-size: 0.78rem;
+    margin-bottom: 6px;
+  }
+}
+
+/* ---- Landscape Mobile (short viewports) ---- */
+@media (max-height: 500px) {
+  .ui-panel {
+    padding: 14px 16px;
+    max-height: 90vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .title {
+    font-size: 1.8rem;
+    margin-bottom: 2px;
+  }
+
+  .title-large {
+    font-size: 2rem;
+    margin-bottom: 6px;
+  }
+
+  .subtitle {
+    font-size: 0.85rem;
+    margin-bottom: 10px;
+  }
+
+  .panel-header {
+    font-size: 1.2rem;
+    margin-bottom: 10px;
+    padding-bottom: 6px;
+  }
+
+  .btn {
+    padding: 10px 18px;
+    margin-bottom: 6px;
+    font-size: 0.85rem;
+  }
+
+  .input-group {
+    margin-bottom: 12px;
+  }
+
+  .input-group input {
+    padding: 8px 10px;
+  }
+
+  #hud-layer {
+    padding: 8px 15px;
+  }
+
+  .round-indicator {
+    font-size: 0.8rem;
+    padding: 3px 12px;
+  }
+
+  .score-board {
+    margin-top: 24px;
+    padding: 4px 12px;
+  }
+
+  #countdown-text {
+    font-size: 3.5rem;
+    top: 45%;
+  }
+
+  .draw-pulse {
+    font-size: 4.5rem !important;
+  }
+
+  .cinematic-bar {
+    height: 5vh;
+  }
+
+  #btn-skip-cutscene {
+    top: calc(5vh + 8px);
+  }
+
+  .parchment-text {
+    max-height: 120px;
+  }
+
+  .tap-circle {
+    width: 100px;
+    height: 100px;
+    font-size: 0.8rem;
+    border-width: 3px;
+  }
+
+  #mobile-tap-zone {
+    padding-bottom: 20px;
+  }
+
+  .result-details {
+    font-size: 0.9rem;
+    margin-bottom: 10px;
+  }
+
+  .round-scores-summary {
+    padding: 8px;
+    margin-bottom: 10px;
+  }
+
+  .stat-row {
+    padding: 4px 8px;
+    font-size: 0.9rem;
+  }
+
+  .player-list {
+    margin-bottom: 15px;
+  }
+
+  .player-slot {
+    padding: 8px 14px;
+    margin-bottom: 6px;
+  }
+
+  .token-display {
+    padding: 8px;
+    margin-bottom: 15px;
+  }
+}
+
+/* ---- Landscape + Small Width combined (e.g., phone landscape) ---- */
+@media (max-height: 420px) and (max-width: 850px) {
+  .ui-panel {
+    max-width: 70vw;
+    padding: 12px 18px;
+  }
+
+  .title {
+    font-size: 1.5rem;
+  }
+
+  .subtitle {
+    font-size: 0.78rem;
+    margin-bottom: 8px;
+  }
+
+  .btn {
+    padding: 8px 14px;
+    margin-bottom: 5px;
+    font-size: 0.78rem;
+  }
+
+  .menu-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .menu-actions .btn {
+    margin-bottom: 0;
+  }
+
+  #countdown-text {
+    font-size: 3rem;
+  }
+
+  .draw-pulse {
+    font-size: 4rem !important;
+  }
+
+  .tap-circle {
+    width: 80px;
+    height: 80px;
+    font-size: 0.7rem;
+    border-width: 3px;
+  }
+
+  #mobile-tap-zone {
+    padding-bottom: 10px;
+  }
+}
+
+/* ---- Safe area insets for notched phones (iPhone X+, etc.) ---- */
+@supports (padding: max(0px)) {
+  #hud-layer {
+    padding-top: max(10px, env(safe-area-inset-top));
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+    padding-left: max(10px, env(safe-area-inset-left));
+    padding-right: max(10px, env(safe-area-inset-right));
+  }
+
+  #mobile-tap-zone {
+    padding-bottom: max(40px, calc(env(safe-area-inset-bottom) + 20px));
+  }
+}
+
+/* ---- High DPI/Retina scaling refinement ---- */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+  .ui-panel {
+    border-width: 6px;
+  }
+
+  .btn {
+    border-width: 2px;
+  }
+}
+

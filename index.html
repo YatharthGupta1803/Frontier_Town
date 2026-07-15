@@ -70,8 +70,15 @@
   <!-- HTML Overlays for UI -->
   <div id="ui-layer" class="overlay-visible">
     
+    <!-- Landing Screen to unlock Audio -->
+    <div id="landing-screen" class="ui-panel">
+      <h2 class="title">WILD WEST DRAW</h2>
+      <p class="subtitle">Enter the town at high noon...</p>
+      <button id="btn-enter-town" class="btn btn-primary">🤠 ENTER TOWN</button>
+    </div>
+
     <!-- Main Menu -->
-    <div id="menu-screen" class="ui-panel">
+    <div id="menu-screen" class="ui-panel hidden">
       <h2 class="title">WILD WEST DRAW</h2>
       <p class="subtitle">Only the swift survive the high-noon sun.</p>
 
@@ -85,6 +92,7 @@
         <button id="btn-host-match" class="btn btn-secondary">HOST ONLINE MATCH</button>
         <button id="btn-join-match" class="btn btn-secondary">JOIN WITH ROOM TOKEN</button>
         <button id="btn-show-instructions" class="btn btn-info">HOW TO DUEL</button>
+        <button id="btn-toggle-music" class="btn btn-secondary">🔊 MUSIC: ON</button>
       </div>
     </div>
 
@@ -148,8 +156,8 @@
           <li>A countdown will tick from <strong>5 to 1</strong>.</li>
           <li>With each count, you will automatically pace away.</li>
           <li>As soon as the countdown completes and you hear the gong toll, the screen will flash <strong>"SHOOT!"</strong>.</li>
-          <li>Press the <strong>SPACEBAR</strong> immediately.</li>
-          <li><strong>PRACTICE TRIGGER CONTROL:</strong> Pressing spacebar before the gong tolls does nothing. Wait for the sound!</li>
+          <li>Press the <strong>SPACEBAR</strong> or <strong>TAP THE SCREEN</strong> immediately.</li>
+          <li><strong>PRACTICE TRIGGER CONTROL:</strong> Pressing spacebar or tapping early causes a foul and jams your gun. Wait for the sound!</li>
           <li>Dueling is <strong>Best of 3 Rounds</strong>.</li>
         </ol>
       </div>
@@ -213,6 +221,17 @@
   <div id="yt-player" style="position: absolute; top: -999px; left: -999px; width: 1px; height: 1px; opacity: 0; pointer-events: none;"></div>
   <div id="gong-player" style="position: absolute; top: -999px; left: -999px; width: 1px; height: 1px; opacity: 0; pointer-events: none;"></div>
   <div id="gunshot-player" style="position: absolute; top: -999px; left: -999px; width: 1px; height: 1px; opacity: 0; pointer-events: none;"></div>
+
+  <!-- Cinematic Overlay -->
+  <div id="cinematic-overlay" class="hidden">
+    <div id="cinematic-top" class="cinematic-bar"></div>
+    <div id="cinematic-bottom" class="cinematic-bar"></div>
+    <div class="cinematic-titles">
+      <h1 id="cinematic-title">FRONTIER TOWN</h1>
+      <p id="cinematic-subtitle">HIGH NOON</p>
+    </div>
+    <button id="btn-skip-cutscene" class="btn btn-secondary">SKIP CUTSCENE</button>
+  </div>
 
   <!-- Entry Script -->
   <script type="module" src="/src/main.js"></script>
